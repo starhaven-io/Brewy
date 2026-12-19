@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>starhaven-io/.github:renovate-config#v2026.12.15.1"],
+  "extends": ["local>starhaven-io/.github:renovate-config#v2026.12.19.1"],
   "ignorePresets": ["mergeConfidence:all-badges"],
   "packageRules": [
     {
