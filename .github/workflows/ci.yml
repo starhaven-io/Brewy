@@ -165,7 +165,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read # required to read PR titles
-    uses: starhaven-io/.github/.github/workflows/reusable-conventional-commits.yml@b80617628436f544d9ded1f4b587bfaad7d596dc # v2026.12.19.1
+    uses: starhaven-io/.github/.github/workflows/reusable-conventional-commits.yml@30f916899e1ba3345d5c361d375a3441319ad97b # v2026.12.21.1
 
   check:
     name: ${{ matrix.name }}
@@ -407,7 +407,7 @@ jobs:
     permissions:
       contents: read
       security-events: write # required to upload SARIF results
-    uses: starhaven-io/.github/.github/workflows/reusable-codeql.yml@b80617628436f544d9ded1f4b587bfaad7d596dc # v2026.12.19.1
+    uses: starhaven-io/.github/.github/workflows/reusable-codeql.yml@30f916899e1ba3345d5c361d375a3441319ad97b # v2026.12.21.1
     with:
       languages: '["swift"]'
       runner: "macos-26"
@@ -458,7 +458,7 @@ jobs:
     permissions:
       contents: read
       security-events: write # required for zizmor SARIF upload
-    uses: starhaven-io/.github/.github/workflows/reusable-zizmor.yml@b80617628436f544d9ded1f4b587bfaad7d596dc # v2026.12.19.1
+    uses: starhaven-io/.github/.github/workflows/reusable-zizmor.yml@30f916899e1ba3345d5c361d375a3441319ad97b # v2026.12.21.1
 
   pinprick:
     name: pinprick
@@ -467,7 +467,7 @@ jobs:
     permissions:
       contents: read
       security-events: write # required for pinprick SARIF upload
-    uses: starhaven-io/.github/.github/workflows/reusable-pinprick-audit.yml@b80617628436f544d9ded1f4b587bfaad7d596dc # v2026.12.19.1
+    uses: starhaven-io/.github/.github/workflows/reusable-pinprick-audit.yml@30f916899e1ba3345d5c361d375a3441319ad97b # v2026.12.21.1
     with:
       advanced-security: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
       fail-on-findings: true
