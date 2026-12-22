@@ -120,19 +120,34 @@ extension BrewService {
             return result.success ? [] : nil
         }
 
-        let taps: [BrewTap]? = await Task.detached(priority: .userInitiated) { () -> [BrewTap]? in
+        let taps: [TapJSON]? = await Task.detached(priority: .userInitiated) { () -> [TapJSON]? in
             do {
-                let taps = try JSONDecoder().decode([TapJSON].self, from: data)
-                return taps.map { $0.toTap() }
+                return try JSONDecoder().decode([TapJSON].self, from: data)
             } catch {
                 logger.error("Failed to parse taps JSON: \(error.localizedDescription)")
                 return nil
             }
         }.value
-        if taps == nil {
+        guard let taps else {
             reportFetchError(command: "tap-info --json=v1 --installed", output: "Failed to parse Homebrew taps JSON.")
+            return nil
         }
-        return taps
+        let trustedItems = taps.contains { $0.trusted == false } ? await fetchTrustedItems() : nil
+        return taps.map { $0.toTap(trustedItems: trustedItems) }
+    }
+
+    private func fetchTrustedItems() async -> TrustedItemsJSON? {
+        let result = await runBrewCommand(["trust", "--json=v1"])
+        guard result.success else {
+            logger.warning("Failed to list trusted items: \(result.output.prefix(200))")
+            return nil
+        }
+        do {
+            return try JSONDecoder().decode(TrustedItemsJSON.self, from: Data(result.output.utf8))
+        } catch {
+            logger.error("Failed to parse trusted items JSON: \(error.localizedDescription)")
+            return nil
+        }
     }
 
     // MARK: - Search

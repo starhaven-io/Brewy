@@ -268,6 +268,7 @@ struct TapJSON: Decodable {
     let name: String
     let remote: String?
     let official: Bool?
+    let trusted: Bool?
     let formulaNames: [String]?
     let caskTokens: [String]?
 
@@ -275,11 +276,12 @@ struct TapJSON: Decodable {
         case name
         case remote
         case official
+        case trusted
         case formulaNames = "formula_names"
         case caskTokens = "cask_tokens"
     }
 
-    func toTap() -> BrewTap {
+    func toTap(trustedItems: TrustedItemsJSON? = nil) -> BrewTap {
         var resolvedRemote = remote ?? ""
         if resolvedRemote.hasSuffix(".git") { resolvedRemote = String(resolvedRemote.dropLast(4)) }
         return BrewTap(
@@ -287,7 +289,24 @@ struct TapJSON: Decodable {
             remote: resolvedRemote,
             isOfficial: official ?? false,
             formulaNames: formulaNames ?? [],
-            caskTokens: caskTokens ?? []
+            caskTokens: caskTokens ?? [],
+            isTrusted: trusted,
+            hasTrustedItems: trustedItems?.containsItem(from: self)
         )
+    }
+}
+
+/// `brew trust --json=v1`
+struct TrustedItemsJSON: Decodable {
+    let formulae: [String]?
+    let casks: [String]?
+    let commands: [String]?
+
+    /// Homebrew lowercases entries and records items from a tap with a custom remote under its URL.
+    func containsItem(from tap: TapJSON) -> Bool {
+        let prefixes = [tap.name, tap.remote ?? ""].filter { !$0.isEmpty }.map { $0.lowercased() + "/" }
+        return [formulae, casks, commands].compactMap(\.self).joined().contains { entry in
+            prefixes.contains { entry.hasPrefix($0) }
+        }
     }
 }

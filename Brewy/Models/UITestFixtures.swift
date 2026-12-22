@@ -420,22 +420,7 @@ extension BrewService {
         pcre2: BrewPackage,
         firefox: BrewPackage
     ) {
-        installedTaps = [
-            BrewTap(
-                name: "starhaven-io/tap",
-                remote: "https://github.com/starhaven-io/homebrew-tap",
-                isOfficial: false,
-                formulaNames: ["ripgrep"],
-                caskTokens: ["firefox"]
-            )
-        ]
-        tapHealthStatuses = [
-            "starhaven-io/tap": TapHealthStatus(
-                status: .archived,
-                movedTo: nil,
-                lastChecked: fixtureTimestamp
-            )
-        ]
+        loadUITestTaps(fixtureTimestamp: fixtureTimestamp)
         packageGroups = [
             PackageGroup(
                 id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,

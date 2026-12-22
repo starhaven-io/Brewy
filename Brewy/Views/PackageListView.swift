@@ -11,6 +11,7 @@ struct PackageListView: View {
     let selectedCategory: SidebarCategory?
     @Binding var selectedPackage: BrewPackage?
     @Binding var searchText: String
+    let showTaps: () -> Void
     @State private var searchScope: SearchScope = .installed
     @State private var searchTask: Task<Void, Never>?
     @State private var selectedForUpgrade: Set<String> = []
@@ -56,6 +57,10 @@ struct PackageListView: View {
         return VStack(spacing: 0) {
             searchControls
             Divider()
+            if selectedCategory != .masApps, let message = brewService.untrustedTapsMessage {
+                UntrustedTapsNotice(message: message, showTaps: showTaps)
+                Divider()
+            }
             packageList(packages: packages)
                 .accessibilityIdentifier("package-list")
                 .listStyle(.inset(alternatesRowBackgrounds: true))
