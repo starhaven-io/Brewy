@@ -40,6 +40,8 @@ struct BrewPackage: Identifiable, Hashable, Codable {
     var isFormula: Bool { source == .formula }
     var isCask: Bool { source == .cask }
     var isMas: Bool { source == .mas }
+    /// Homebrew refuses to upgrade a pinned package by name.
+    var isUpgradeable: Bool { isOutdated && !pinned }
 
     var versionIdentity: [String] { [version, appVersion ?? ""] }
 

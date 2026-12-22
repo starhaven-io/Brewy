@@ -56,6 +56,7 @@ private struct SidebarRow: View {
 
     private var count: Int? {
         switch category {
+        case .outdated: brewService.unpinnedOutdatedPackages.count
         case .masApps: brewService.isMasAvailable ? brewService.packages(for: category).count : nil
         case .taps: brewService.installedTaps.count
         case .services: nil

@@ -99,7 +99,7 @@ struct BrewyApp: App {
             MenuBarView()
                 .environment(brewService)
         } label: {
-            MenuBarStatusLabel(outdatedCount: brewService.outdatedPackages.count)
+            MenuBarStatusLabel(outdatedCount: brewService.unpinnedOutdatedPackages.count)
                 .accessibilityIdentifier("brewy-menu-bar-icon")
                 .task(id: autoRefreshInterval) {
                     brewService.startPackageUpdates(autoRefreshInterval: autoRefreshInterval)
@@ -136,7 +136,7 @@ private struct UpgradeAllCommandButton: View {
             Task { await brewService.upgradeAll() }
         }
         .keyboardShortcut("u", modifiers: .command)
-        .disabled(brewService.homebrewOutdatedPackages.isEmpty)
+        .disabled(brewService.homebrewUpgradeablePackages.isEmpty)
     }
 }
 
@@ -204,16 +204,16 @@ private struct MenuBarView: View {
     private var openWindow
 
     var body: some View {
-        let outdatedCount = brewService.outdatedPackages.count
-        let homebrewOutdatedCount = brewService.homebrewOutdatedPackages.count
+        let outdatedPackages = brewService.unpinnedOutdatedPackages
+        let outdatedCount = outdatedPackages.count
 
         if outdatedCount > 0 {
             Text("\(outdatedCount) package\(outdatedCount == 1 ? "" : "s") outdated")
             Divider()
-            ForEach(MenuBarPackageItem.sortedItems(from: brewService.outdatedPackages)) { item in
+            ForEach(MenuBarPackageItem.sortedItems(from: outdatedPackages)) { item in
                 Text(item.title)
             }
-            if homebrewOutdatedCount > 0 {
+            if !brewService.homebrewUpgradeablePackages.isEmpty {
                 Divider()
                 Button("Upgrade Homebrew Packages") {
                     openMainWindow()

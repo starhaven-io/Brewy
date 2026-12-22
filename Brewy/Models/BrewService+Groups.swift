@@ -67,4 +67,8 @@ extension BrewService {
         let idSet = Set(group.packageIDs)
         return allInstalled.filter { idSet.contains($0.id) }
     }
+
+    func upgradeablePackages(in group: PackageGroup) -> [BrewPackage] {
+        packages(in: group).filter(\.isUpgradeable)
+    }
 }

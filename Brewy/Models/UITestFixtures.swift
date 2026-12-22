@@ -289,9 +289,10 @@ extension BrewService {
         let pcre2 = makePcre2Fixture()
         let firefox = makeFirefoxFixture()
         let xcode = makeXcodeFixture()
+        let pinnedCask = makePinnedCaskFixture()
 
         installedFormulae = [ripgrep, pcre2]
-        installedCasks = [firefox]
+        installedCasks = [firefox, pinnedCask]
         if ProcessInfo.processInfo.environment["BREWY_UI_LONG_PACKAGE_VERSION"] == "1" {
             installedCasks.append(contentsOf: [makeClaudeFixture(), makeLongNameCaskFixture()])
         }
@@ -299,7 +300,7 @@ extension BrewService {
         isMasAvailable = true
         outdatedPackages = ProcessInfo.processInfo.environment["BREWY_UI_NO_OUTDATED_PACKAGES"] == "1"
             ? []
-            : [ripgrep, firefox]
+            : [ripgrep, firefox, pinnedCask]
 
         return (ripgrep, pcre2, firefox)
     }
@@ -316,7 +317,7 @@ extension BrewService {
             installedVersion: "14.1.0",
             latestVersion: "14.1.1",
             source: .formula,
-            pinned: true,
+            pinned: false,
             installedOnRequest: true,
             dependencies: ["pcre2"]
         )

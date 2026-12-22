@@ -490,8 +490,4 @@ extension BrewService {
         case .maintenance: []
         }
     }
-
-    var homebrewOutdatedPackages: [BrewPackage] {
-        outdatedPackages.filter { !$0.isMas }
-    }
 }

@@ -5,6 +5,16 @@ private let logger = Logger(subsystem: "io.linnane.brewy", category: "BrewServic
 
 extension BrewService {
 
+    // MARK: - Available Upgrades
+
+    var unpinnedOutdatedPackages: [BrewPackage] {
+        outdatedPackages.filter { !$0.pinned }
+    }
+
+    var homebrewUpgradeablePackages: [BrewPackage] {
+        unpinnedOutdatedPackages.filter { !$0.isMas }
+    }
+
     // MARK: - Package Actions
 
     func install(package: BrewPackage) async {
@@ -28,7 +38,7 @@ extension BrewService {
     }
 
     func upgradeSelected(packageIDs: Set<String>) async {
-        let packages = homebrewOutdatedPackages.filter { packageIDs.contains($0.id) }
+        let packages = homebrewUpgradeablePackages.filter { packageIDs.contains($0.id) }
         guard !packages.isEmpty else { return }
         await upgradeSelected(packages: packages)
     }

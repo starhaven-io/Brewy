@@ -13,6 +13,10 @@ extension SidebarNavigationUITests {
         let cask = app.checkBoxes["upgrade-selection-cask-firefox"]
         assertExists(formula, timeout: Self.elementTimeout, "Formula checkbox should appear")
         assertExists(cask, timeout: Self.elementTimeout, "Cask checkbox should appear")
+        XCTAssertFalse(
+            app.checkBoxes["upgrade-selection-cask-docker-desktop"].exists,
+            "A pinned package should not be selectable"
+        )
         formula.click()
         cask.click()
 
