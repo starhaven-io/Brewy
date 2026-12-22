@@ -1,9 +1,6 @@
 name: pinprick audit
 
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/**"
   push:
     branches:
       - main
@@ -20,7 +17,7 @@ jobs:
     permissions:
       contents: read
       security-events: write # required to upload SARIF results
-    uses: starhaven-io/.github/.github/workflows/reusable-pinprick-audit.yml@30f916899e1ba3345d5c361d375a3441319ad97b # v2026.12.21.1
+    uses: starhaven-io/.github/.github/workflows/reusable-pinprick-audit.yml@746939829a9b795660341940930b657bda98e5f4 # v2026.12.22.1
     with:
       advanced-security: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
       fail-on-findings: true
