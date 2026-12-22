@@ -263,7 +263,7 @@ final class SidebarNavigationUITests: XCTestCase {
 
         sidebar.staticTexts["Bundle"].click()
         assertExists(
-            app.staticTexts["Missing Dependencies"],
+            app.staticTexts["Unmet Dependencies"],
             timeout: Self.elementTimeout,
             "Bundle status should render"
         )

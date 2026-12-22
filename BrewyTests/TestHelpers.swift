@@ -196,6 +196,19 @@ func makeService(mock: MockCommandRunner) -> (BrewService, MockCommandRunner) {
     return (service, mock)
 }
 
+/// Removing a suite's persistent domain leaves an empty property list in ~/Library/Preferences.
+/// A suite named by path is stored at that path instead, so it goes away with the directory.
+func withTemporaryDefaults(_ body: (UserDefaults) throws -> Void) throws {
+    let directory = FileManager.default.temporaryDirectory
+        .appendingPathComponent("brewy-tests-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let suiteName = directory.appendingPathComponent("defaults").path
+    let defaults = try #require(UserDefaults(suiteName: suiteName))
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+    try body(defaults)
+}
+
 func setupRefreshMock(_ mock: MockCommandRunner) {
     mock.setResult(for: ["info", "--installed", "--json=v2"], output: TestJSON.installedPackages)
     mock.setResult(for: ["outdated", "--json=v2"], output: TestJSON.outdated)
