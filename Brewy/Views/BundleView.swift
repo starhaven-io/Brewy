@@ -162,9 +162,9 @@ private struct BundleStatusSection: View {
                     .textSelection(.enabled)
             }
 
-            if case .unsatisfied(let missing) = status, !missing.isEmpty {
-                ForEach(missing, id: \.self) { dependency in
-                    LabeledContent("Missing") {
+            if case .unsatisfied(let unmet) = status, !unmet.isEmpty {
+                ForEach(unmet, id: \.self) { dependency in
+                    LabeledContent("Unmet") {
                         Text(dependency)
                             .font(.system(.caption, design: .monospaced))
                             .foregroundStyle(.secondary)
@@ -188,7 +188,7 @@ private struct BundleStatusSection: View {
         case .untrusted: return "Review Required"
         case .checking: return "Checking..."
         case .satisfied: return "Satisfied"
-        case .unsatisfied: return "Missing Dependencies"
+        case .unsatisfied: return "Unmet Dependencies"
         case .failed: return "Check Failed"
         }
     }
@@ -204,10 +204,9 @@ private struct BundleStatusSection: View {
         case .checking:
             return "Checking Brewfile dependencies."
         case .satisfied:
-            return "All Brewfile dependencies are installed."
-        case .unsatisfied(let missing):
-            let count = missing.count
-            return count == 1 ? "1 dependency is missing." : "\(count) dependencies are missing."
+            return "All Brewfile dependencies are met."
+        case .unsatisfied(let unmet):
+            return unmet.count == 1 ? "1 dependency isn't met." : "\(unmet.count) dependencies aren't met."
         case .failed(let message):
             return message
         }

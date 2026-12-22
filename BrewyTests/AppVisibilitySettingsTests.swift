@@ -19,40 +19,39 @@ struct AppVisibilitySettingsTests {
 
     @Test("Defaults keep both app entry points visible")
     func registersVisibleDefaults() throws {
-        let (defaults, suiteName) = try makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
+        try withTemporaryDefaults { defaults in
+            AppVisibilitySettings.prepareDefaults(defaults, repairsInvalidState: true)
 
-        AppVisibilitySettings.prepareDefaults(defaults, repairsInvalidState: true)
-
-        #expect(defaults.bool(forKey: AppVisibilitySettings.showDockIconKey))
-        #expect(defaults.bool(forKey: AppVisibilitySettings.showMenuBarIconKey))
+            #expect(defaults.bool(forKey: AppVisibilitySettings.showDockIconKey))
+            #expect(defaults.bool(forKey: AppVisibilitySettings.showMenuBarIconKey))
+        }
     }
 
     @Test("Invalid hidden state restores the menu bar entry point")
     func restoresMenuBarEntryPoint() throws {
-        let (defaults, suiteName) = try makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        defaults.set(false, forKey: AppVisibilitySettings.showDockIconKey)
-        defaults.set(false, forKey: AppVisibilitySettings.showMenuBarIconKey)
+        try withTemporaryDefaults { defaults in
+            defaults.set(false, forKey: AppVisibilitySettings.showDockIconKey)
+            defaults.set(false, forKey: AppVisibilitySettings.showMenuBarIconKey)
 
-        AppVisibilitySettings.prepareDefaults(defaults, repairsInvalidState: true)
+            AppVisibilitySettings.prepareDefaults(defaults, repairsInvalidState: true)
 
-        #expect(!defaults.bool(forKey: AppVisibilitySettings.showDockIconKey))
-        #expect(defaults.bool(forKey: AppVisibilitySettings.showMenuBarIconKey))
+            #expect(!defaults.bool(forKey: AppVisibilitySettings.showDockIconKey))
+            #expect(defaults.bool(forKey: AppVisibilitySettings.showMenuBarIconKey))
+        }
     }
 
     @Test("Runtime repair restores the Dock entry point")
     func restoresDockEntryPoint() throws {
-        let (defaults, suiteName) = try makeDefaults()
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        defaults.set(false, forKey: AppVisibilitySettings.showDockIconKey)
-        defaults.set(false, forKey: AppVisibilitySettings.showMenuBarIconKey)
+        try withTemporaryDefaults { defaults in
+            defaults.set(false, forKey: AppVisibilitySettings.showDockIconKey)
+            defaults.set(false, forKey: AppVisibilitySettings.showMenuBarIconKey)
 
-        let repaired = AppVisibilitySettings.repairHiddenState(defaults, restoring: .dock)
+            let repaired = AppVisibilitySettings.repairHiddenState(defaults, restoring: .dock)
 
-        #expect(repaired)
-        #expect(defaults.bool(forKey: AppVisibilitySettings.showDockIconKey))
-        #expect(!defaults.bool(forKey: AppVisibilitySettings.showMenuBarIconKey))
+            #expect(repaired)
+            #expect(defaults.bool(forKey: AppVisibilitySettings.showDockIconKey))
+            #expect(!defaults.bool(forKey: AppVisibilitySettings.showMenuBarIconKey))
+        }
     }
 
     @Test("Launch arguments suppress persistent visibility repair")
@@ -71,10 +70,5 @@ struct AppVisibilitySettingsTests {
                 argumentDomain: [AppVisibilitySettings.showMenuBarIconKey: false]
             )
         )
-    }
-
-    private func makeDefaults() throws -> (UserDefaults, String) {
-        let suiteName = "AppVisibilitySettingsTests-\(UUID().uuidString)"
-        return (try #require(UserDefaults(suiteName: suiteName)), suiteName)
     }
 }

@@ -42,23 +42,8 @@ struct BrewBundleParsingTests {
         let status = BrewBundleParser.parseCheckResult(success: false, output: output)
 
         #expect(status == .unsatisfied([
-            "Cask firefox",
-            "Formula wget"
-        ]))
-    }
-
-    @Test("parseCheckResult tolerates older installed-only suffixes")
-    func parseCheckOlderInstalledSuffix() {
-        let output = """
-        * Formula jq needs to be installed.
-        - Tap homebrew/cask needs to be installed.
-        """
-
-        let status = BrewBundleParser.parseCheckResult(success: false, output: output)
-
-        #expect(status == .unsatisfied([
-            "Formula jq",
-            "Tap homebrew/cask"
+            "Cask firefox needs to be installed or updated",
+            "Formula wget needs to be installed or updated"
         ]))
     }
 
@@ -233,8 +218,8 @@ struct BrewServiceBundleTests {
             for: ["bundle", "check", "--verbose", "--file=-"],
             output: """
             brew bundle can't satisfy your Brewfile's dependencies.
-            → Cask firefox needs to be installed or updated.
-            → Formula wget needs to be installed or updated.
+            → Tap other/things needs to be tapped.
+            → Formula wget needs to be linked.
             Satisfy missing dependencies with `brew bundle install`.
             """,
             success: false
@@ -242,7 +227,10 @@ struct BrewServiceBundleTests {
 
         await service.checkBundle()
 
-        #expect(service.bundleCheckStatus == .unsatisfied(["Cask firefox", "Formula wget"]))
+        #expect(service.bundleCheckStatus == .unsatisfied([
+            "Tap other/things needs to be tapped",
+            "Formula wget needs to be linked"
+        ]))
         #expect(service.lastError == nil)
         #expect(service.actionHistory.isEmpty)
     }

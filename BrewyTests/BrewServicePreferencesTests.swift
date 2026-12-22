@@ -21,21 +21,20 @@ struct BrewServicePreferencesTests {
 
     @Test("settings read and write an injected UserDefaults store")
     func settingsUseInjectedUserDefaults() throws {
-        let suiteName = "io.linnane.brewy.tests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let service = BrewService(preferences: defaults)
+        try withTemporaryDefaults { defaults in
+            let service = BrewService(preferences: defaults)
 
-        #expect(service.customBrewPath == "/opt/homebrew/bin/brew")
-        #expect(service.customBrewfilePath.isEmpty)
-        service.customBrewPath = "/usr/local/bin/brew"
-        service.customBrewfilePath = "/tmp/Brewfile"
-        service.trustedBrewfilePath = "/tmp/Brewfile"
-        service.trustedBrewfileDigest = "digest"
+            #expect(service.customBrewPath == "/opt/homebrew/bin/brew")
+            #expect(service.customBrewfilePath.isEmpty)
+            service.customBrewPath = "/usr/local/bin/brew"
+            service.customBrewfilePath = "/tmp/Brewfile"
+            service.trustedBrewfilePath = "/tmp/Brewfile"
+            service.trustedBrewfileDigest = "digest"
 
-        #expect(defaults.string(forKey: "brewPath") == "/usr/local/bin/brew")
-        #expect(defaults.string(forKey: "brewfilePath") == "/tmp/Brewfile")
-        #expect(defaults.string(forKey: "trustedBrewfilePath") == "/tmp/Brewfile")
-        #expect(defaults.string(forKey: "trustedBrewfileDigest") == "digest")
+            #expect(defaults.string(forKey: "brewPath") == "/usr/local/bin/brew")
+            #expect(defaults.string(forKey: "brewfilePath") == "/tmp/Brewfile")
+            #expect(defaults.string(forKey: "trustedBrewfilePath") == "/tmp/Brewfile")
+            #expect(defaults.string(forKey: "trustedBrewfileDigest") == "digest")
+        }
     }
 }

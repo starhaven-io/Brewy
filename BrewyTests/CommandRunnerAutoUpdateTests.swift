@@ -6,11 +6,9 @@ import Testing
 struct CommandRunnerAutoUpdateTests {
     @Test("automatic Homebrew update prevention defaults off")
     func automaticHomebrewUpdatePreventionDefaultsOff() throws {
-        let suiteName = "io.linnane.brewy.tests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-
-        #expect(!CommandRunner.preventsHomebrewAutoUpdate(userDefaults: defaults))
+        try withTemporaryDefaults { defaults in
+            #expect(!CommandRunner.preventsHomebrewAutoUpdate(userDefaults: defaults))
+        }
     }
 
     @Test("automatic Homebrew update prevention sets Homebrew environment")
@@ -51,15 +49,14 @@ struct CommandRunnerAutoUpdateTests {
 
     @Test("Outdated checks refresh Homebrew API data unless auto-update is prevented")
     func outdatedChecksRefreshHomebrewAPIData() throws {
-        let suiteName = "io.linnane.brewy.tests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-        let arguments = ["outdated", "--json=v2"]
+        try withTemporaryDefaults { defaults in
+            let arguments = ["outdated", "--json=v2"]
 
-        #expect(CommandRunner.shouldPreventHomebrewAutoUpdate(for: arguments, userDefaults: defaults))
-        #expect(CommandRunner.shouldForceHomebrewAPIAutoUpdate(for: arguments, userDefaults: defaults))
-        defaults.set(true, forKey: CommandRunner.preventHomebrewAutoUpdateKey)
-        #expect(!CommandRunner.shouldForceHomebrewAPIAutoUpdate(for: arguments, userDefaults: defaults))
+            #expect(CommandRunner.shouldPreventHomebrewAutoUpdate(for: arguments, userDefaults: defaults))
+            #expect(CommandRunner.shouldForceHomebrewAPIAutoUpdate(for: arguments, userDefaults: defaults))
+            defaults.set(true, forKey: CommandRunner.preventHomebrewAutoUpdateKey)
+            #expect(!CommandRunner.shouldForceHomebrewAPIAutoUpdate(for: arguments, userDefaults: defaults))
+        }
     }
 
     @Test("Other Homebrew commands leave API refresh to Homebrew", arguments: [
@@ -71,11 +68,9 @@ struct CommandRunnerAutoUpdateTests {
         []
     ])
     func otherCommandsLeaveHomebrewAPIRefreshToHomebrew(arguments: [String]) throws {
-        let suiteName = "io.linnane.brewy.tests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-
-        #expect(!CommandRunner.shouldForceHomebrewAPIAutoUpdate(for: arguments, userDefaults: defaults))
+        try withTemporaryDefaults { defaults in
+            #expect(!CommandRunner.shouldForceHomebrewAPIAutoUpdate(for: arguments, userDefaults: defaults))
+        }
     }
 
     @Test("Parsed Homebrew commands always prevent auto-update output", arguments: [
@@ -95,11 +90,9 @@ struct CommandRunnerAutoUpdateTests {
         []
     ])
     func parsedCommandsAlwaysPreventAutomaticUpdate(arguments: [String]) throws {
-        let suiteName = "io.linnane.brewy.tests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-
-        #expect(CommandRunner.shouldPreventHomebrewAutoUpdate(for: arguments, userDefaults: defaults))
+        try withTemporaryDefaults { defaults in
+            #expect(CommandRunner.shouldPreventHomebrewAutoUpdate(for: arguments, userDefaults: defaults))
+        }
     }
 
     @Test("Streamed Homebrew commands follow the auto-update preference", arguments: [
@@ -109,12 +102,10 @@ struct CommandRunnerAutoUpdateTests {
         ["tap", "--", "owner/tap"]
     ])
     func streamedCommandsFollowAutomaticUpdatePreference(arguments: [String]) throws {
-        let suiteName = "io.linnane.brewy.tests.\(UUID().uuidString)"
-        let defaults = try #require(UserDefaults(suiteName: suiteName))
-        defer { defaults.removePersistentDomain(forName: suiteName) }
-
-        #expect(!CommandRunner.shouldPreventHomebrewAutoUpdate(for: arguments, userDefaults: defaults))
-        defaults.set(true, forKey: CommandRunner.preventHomebrewAutoUpdateKey)
-        #expect(CommandRunner.shouldPreventHomebrewAutoUpdate(for: arguments, userDefaults: defaults))
+        try withTemporaryDefaults { defaults in
+            #expect(!CommandRunner.shouldPreventHomebrewAutoUpdate(for: arguments, userDefaults: defaults))
+            defaults.set(true, forKey: CommandRunner.preventHomebrewAutoUpdateKey)
+            #expect(CommandRunner.shouldPreventHomebrewAutoUpdate(for: arguments, userDefaults: defaults))
+        }
     }
 }

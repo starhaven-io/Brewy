@@ -81,7 +81,7 @@ final class UITestCommandRunner: CommandRunning, @unchecked Sendable {
             return Self.bundleListResult(arguments)
         }
         if arguments.starts(with: ["bundle", "check"]) {
-            return CommandResult(output: "jq needs to be installed or updated.\n", success: false)
+            return CommandResult(output: "→ Formula jq needs to be installed or updated.\n", success: false)
         }
         return CommandResult(output: "Fixture command completed.\n", success: true)
     }
@@ -485,7 +485,7 @@ extension BrewService {
             BrewBundleEntry(type: .tap, name: "starhaven-io/tap", status: .installed),
             BrewBundleEntry(type: .mas, name: "Xcode", status: .installed)
         ]
-        bundleCheckStatus = .unsatisfied(["jq"])
+        bundleCheckStatus = .unsatisfied(["Formula jq needs to be installed or updated"])
     }
 }
 #endif

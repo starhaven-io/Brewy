@@ -125,51 +125,22 @@ enum BrewBundleParser {
     static func parseCheckResult(success: Bool, output: String) -> BrewBundleCheckStatus {
         if success { return .satisfied }
 
-        let missing = parseMissingDependencies(output)
-        if !missing.isEmpty { return .unsatisfied(missing) }
+        let unmet = parseUnmetDependencies(output)
+        if !unmet.isEmpty { return .unsatisfied(unmet) }
 
         let message = output.trimmingCharacters(in: .whitespacesAndNewlines)
         return .failed(message.isEmpty ? "brew bundle check failed." : message)
     }
 
-    private static func parseMissingDependencies(_ output: String) -> [String] {
-        var missing: [String] = []
-        for rawLine in output.split(separator: "\n", omittingEmptySubsequences: false) {
-            let line = rawLine.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !line.isEmpty else { continue }
-
-            if let dependency = dependencyNeedingInstall(from: line) {
-                missing.append(dependency)
-            }
+    /// Homebrew marks each unmet dependency with an arrow. What it needs varies by type
+    /// (installed, upgraded, tapped, linked, unlinked or started), so the wording is kept.
+    private static func parseUnmetDependencies(_ output: String) -> [String] {
+        let marker = "→ "
+        return output.split(whereSeparator: \.isNewline).compactMap { line in
+            guard line.hasPrefix(marker) else { return nil }
+            let dependency = line.dropFirst(marker.count).trimmingCharacters(in: .whitespaces)
+            return dependency.hasSuffix(".") ? String(dependency.dropLast()) : dependency
         }
-        return missing
-    }
-
-    private static func dependencyNeedingInstall(from line: String) -> String? {
-        let normalized = stripLeadingMarker(from: line)
-        let suffixes = [
-            " needs to be installed or updated.",
-            " needs to be installed or updated",
-            " need to be installed or updated.",
-            " need to be installed or updated",
-            " needs to be installed.",
-            " needs to be installed",
-            " need to be installed.",
-            " need to be installed"
-        ]
-        for suffix in suffixes where normalized.hasSuffix(suffix) {
-            return String(normalized.dropLast(suffix.count))
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        return nil
-    }
-
-    private static func stripLeadingMarker(from line: String) -> String {
-        let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let first = trimmed.first, ["→", "•", "-", "*"].contains(first) else {
-            return trimmed
-        }
-        return String(trimmed.dropFirst()).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
