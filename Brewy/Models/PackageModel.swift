@@ -115,8 +115,16 @@ struct BrewTap: Identifiable, Hashable, Codable {
     let isOfficial: Bool
     let formulaNames: [String]
     let caskTokens: [String]
+    /// `nil` when Homebrew didn't report it.
+    var isTrusted: Bool?
+    var hasTrustedItems: Bool?
 
     var id: String { name }
+
+    /// Installing `user/repository/package` trusts only that package, so the tap itself stays untrusted.
+    /// `brew doctor` makes the same distinction before warning about a tap.
+    var isWhollyUntrusted: Bool { isTrusted == false && hasTrustedItems == false }
+    var trustCommand: String { "brew trust \(name)" }
 
     func installedFormulae(in packages: [BrewPackage]) -> [BrewPackage] {
         let names = Set(formulaNames)

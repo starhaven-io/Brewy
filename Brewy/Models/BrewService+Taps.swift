@@ -18,7 +18,30 @@ extension BrewService {
         await saveToCache()
     }
 
+    // MARK: - Tap Trust
+
+    var untrustedTaps: [BrewTap] {
+        installedTaps.filter(\.isWhollyUntrusted)
+    }
+
+    var untrustedTapsMessage: String? {
+        let taps = untrustedTaps
+        guard let first = taps.first else { return nil }
+        let source = taps.count == 1 ? "\(first.name), an untrusted tap," : "\(taps.count) untrusted taps"
+        return "Packages from \(source) may be hidden or show no updates."
+    }
+
     // MARK: - Tap Management
+
+    /// Migrating untaps the old name first, which Homebrew refuses while packages from the tap are installed.
+    /// `brew update` renames the tap in place and updates its packages' install receipts.
+    func migrationBlockedReason(for tap: BrewTap) -> String? {
+        let count = tap.installedFormulae(in: installedFormulae).count + tap.installedCasks(in: installedCasks).count
+        guard count > 0 else { return nil }
+        let packages = count == 1 ? "1 package from it is" : "\(count) packages from it are"
+        return "Homebrew won't untap \(tap.name) while \(packages) installed. "
+            + "Run brew update instead to move the tap and keep what you installed."
+    }
 
     @discardableResult
     func addTap(name: String) async -> CommandResult {

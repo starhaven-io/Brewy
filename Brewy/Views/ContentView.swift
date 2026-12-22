@@ -32,7 +32,7 @@ struct ContentView: View {
     @State private var selectedCategory: SidebarCategory? = .installed
     @State private var selectedPackage: BrewPackage?
     @State private var pendingPackageSelection: BrewPackage?
-    @State private var selectedTap: BrewTap?
+    @State private var selectedTapID: BrewTap.ID?
     @State private var selectedServiceItem: BrewServiceItem?
     @State private var selectedGroupItem: PackageGroup?
     @State private var selectedHistoryEntry: ActionHistoryEntry?
@@ -52,7 +52,7 @@ struct ContentView: View {
                 MasSetupView()
                     .navigationSplitViewColumnWidth(min: 400, ideal: 600, max: .infinity)
             } else if selectedCategory == .taps {
-                TapListView(selectedTap: $selectedTap)
+                TapListView(selectedTapID: $selectedTapID)
                     .navigationSplitViewColumnWidth(min: 300, ideal: 350, max: 500)
             } else if selectedCategory == .services {
                 ServicesView(selectedService: $selectedServiceItem, refreshTrigger: servicesRefreshTrigger)
@@ -79,7 +79,8 @@ struct ContentView: View {
                 PackageListView(
                     selectedCategory: selectedCategory,
                     selectedPackage: $selectedPackage,
-                    searchText: $searchText
+                    searchText: $searchText,
+                    showTaps: { selectedCategory = .taps }
                 )
                 .navigationSplitViewColumnWidth(min: 300, ideal: 350, max: 500)
             }
@@ -127,7 +128,7 @@ struct ContentView: View {
             // Cleared here (not in PackageListView, which is torn down when switching to a
             // non-package category like Discover and would leave a stale detail showing).
             selectedPackage = nil
-            selectedTap = nil
+            selectedTapID = nil
             selectedServiceItem = nil
             selectedGroupItem = nil
             selectedHistoryEntry = nil
@@ -200,7 +201,8 @@ struct ContentView: View {
                 title: "Select an Action",
                 subtitle: "Choose an action from the history to view its details."
             )
-        } else if selectedCategory == .taps, let tap = selectedTap {
+        } else if selectedCategory == .taps,
+                  let tap = brewService.installedTaps.first(where: { $0.id == selectedTapID }) {
             TapDetailView(tap: tap)
         } else if selectedCategory == .taps {
             EmptyStateView(

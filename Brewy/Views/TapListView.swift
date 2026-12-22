@@ -3,12 +3,12 @@ import SwiftUI
 struct TapListView: View {
     @Environment(BrewService.self)
     private var brewService
-    @Binding var selectedTap: BrewTap?
+    @Binding var selectedTapID: BrewTap.ID?
     @State private var showAddSheet = false
     @State private var tapPendingRemoval: BrewTap?
 
     var body: some View {
-        List(selection: $selectedTap) {
+        List(selection: $selectedTapID) {
             if brewService.installedTaps.isEmpty {
                 ContentUnavailableView(
                     "No Taps",
@@ -18,7 +18,7 @@ struct TapListView: View {
             } else {
                 ForEach(brewService.installedTaps) { tap in
                     TapRow(tap: tap, healthStatus: brewService.tapHealthStatuses[tap.name])
-                        .tag(tap)
+                        .tag(tap.id)
                         .contextMenu {
                             Button("Remove Tap", role: .destructive) {
                                 tapPendingRemoval = tap
@@ -52,7 +52,7 @@ struct TapListView: View {
         ) { tap in
             Button("Remove Tap", role: .destructive) {
                 let name = tap.name
-                if selectedTap?.name == name { selectedTap = nil }
+                if selectedTapID == tap.id { selectedTapID = nil }
                 tapPendingRemoval = nil
                 Task { await brewService.removeTap(name: name) }
             }
@@ -96,6 +96,10 @@ private struct TapRow: View {
                         TapHealthBadge(status: healthStatus.status)
                     } else if isOfficialTap, healthStatus?.status == .healthy {
                         BrewyStatusBadge("official", systemImage: "checkmark.seal.fill", color: .teal)
+                    }
+                    if tap.isWhollyUntrusted {
+                        BrewyStatusBadge("untrusted", systemImage: "exclamationmark.shield.fill", color: .yellow)
+                            .accessibilityIdentifier("tap-untrusted-\(tap.name)")
                     }
                 }
                 if !tap.remote.isEmpty {
@@ -243,6 +247,9 @@ struct TapDetailView: View {
             if let healthStatus, healthStatus.status != .healthy, healthStatus.status != .unknown {
                 TapHealthWarningSection(tap: tap, healthStatus: healthStatus)
             }
+            if tap.isTrusted == false {
+                TapTrustSection(tap: tap)
+            }
 
             Section("Tap Info") {
                 LabeledContent("Name", value: tap.name)
@@ -313,6 +320,10 @@ private struct TapHealthWarningSection: View {
         return TapHealthStatus.tapName(from: movedTo)
     }
 
+    private var migrationBlockedReason: String? {
+        brewService.migrationBlockedReason(for: tap)
+    }
+
     private var warningMessage: String {
         switch healthStatus.status {
         case .archived:
@@ -374,6 +385,7 @@ private struct TapHealthWarningSection: View {
                     Label("Migrate to \(newTapName)", systemImage: "arrow.right")
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(migrationBlockedReason != nil)
                 .alert("Migrate Tap", isPresented: $showMigrateConfirmation) {
                     Button("Migrate", role: .destructive) {
                         Task { await brewService.migrateTap(from: tap.name, to: newTapName) }
@@ -381,6 +393,12 @@ private struct TapHealthWarningSection: View {
                     Button("Cancel", role: .cancel) {}
                 } message: {
                     Text("This will remove \(tap.name) and re-add it as \(newTapName). Any local changes to this tap will be lost.")
+                }
+                if let migrationBlockedReason {
+                    Text(migrationBlockedReason)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("tap-migration-blocked")
                 }
             }
 
