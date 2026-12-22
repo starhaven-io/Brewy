@@ -40,7 +40,7 @@ params:
   pinprick-audit:
     advanced-security: "${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}"
     fail-on-findings: true
-    pull-request: true
+    pull-request: false
     accept-action-findings:
       - action: "Homebrew/actions/setup-homebrew"
         path: "setup-homebrew/main.sh"
