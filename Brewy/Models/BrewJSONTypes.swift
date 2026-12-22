@@ -64,6 +64,7 @@ struct CaskJSON: Decodable {
     let fullToken: String?
     let version: String?
     let installed: String?
+    let pinned: Bool?
     let autoUpdates: Bool?
     let bundleShortVersion: String?
     let desc: String?
@@ -74,7 +75,7 @@ struct CaskJSON: Decodable {
     let artifacts: [CaskArtifactJSON]
 
     enum CodingKeys: String, CodingKey {
-        case token, version, installed, desc, homepage, url, artifacts
+        case token, version, installed, pinned, desc, homepage, url, artifacts
         case fullToken = "full_token"
         case autoUpdates = "auto_updates"
         case bundleShortVersion = "bundle_short_version"
@@ -105,6 +106,7 @@ struct CaskJSON: Decodable {
         fullToken = try container.decodeIfPresent(String.self, forKey: .fullToken)
         version = try container.decodeIfPresent(String.self, forKey: .version)
         installed = try container.decodeIfPresent(String.self, forKey: .installed)
+        pinned = try container.decodeIfPresent(Bool.self, forKey: .pinned)
         autoUpdates = try? container.decodeIfPresent(Bool.self, forKey: .autoUpdates)
         bundleShortVersion = try? container.decodeIfPresent(String.self, forKey: .bundleShortVersion)
         desc = try container.decodeIfPresent(String.self, forKey: .desc)
@@ -150,7 +152,7 @@ struct CaskJSON: Decodable {
             installedVersion: installedVersion,
             latestVersion: latest,
             source: .cask,
-            pinned: false,
+            pinned: pinned ?? false,
             installedOnRequest: true,
             dependencies: dependencies,
             dependencyReferences: dependencyReferences,
@@ -236,11 +238,13 @@ struct OutdatedCaskJSON: Decodable {
     let name: String
     let installedVersions: [String]?
     let currentVersion: String?
+    let pinned: Bool?
 
     enum CodingKeys: String, CodingKey {
         case name
         case installedVersions = "installed_versions"
         case currentVersion = "current_version"
+        case pinned
     }
 
     func toPackage() -> BrewPackage? {
@@ -257,7 +261,7 @@ struct OutdatedCaskJSON: Decodable {
             installedVersion: installedVersion,
             latestVersion: currentVersion,
             source: .cask,
-            pinned: false,
+            pinned: pinned ?? false,
             installedOnRequest: true,
             dependencies: []
         )

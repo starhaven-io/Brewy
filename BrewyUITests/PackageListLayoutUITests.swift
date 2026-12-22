@@ -81,7 +81,7 @@ extension SidebarNavigationUITests {
     }
 
     func testPackageRowMetadataRemainsReadableInNarrowContentColumn() throws {
-        let packageName = app.staticTexts["package-row-ripgrep"]
+        let packageName = app.staticTexts["package-row-docker-desktop"]
         assertExists(packageName, timeout: Self.launchTimeout, "Fixture package should appear")
         packageName.click()
         resizeMainWindow(toWidth: 920)
@@ -94,7 +94,7 @@ extension SidebarNavigationUITests {
             "The fixture must exercise a narrow package-list column"
         )
 
-        let pinnedBadge = app.staticTexts["package-row-pinned-ripgrep"].firstMatch
+        let pinnedBadge = app.staticTexts["package-row-pinned-docker-desktop"].firstMatch
         assertExists(pinnedBadge, timeout: Self.elementTimeout, "Pinned badge should appear")
 
         for badgeID in [
@@ -115,6 +115,8 @@ extension SidebarNavigationUITests {
                 "\(badgeID) should remain compact in a narrow detail column"
             )
         }
+
+        XCTAssertFalse(app.buttons["Upgrade"].exists, "A pinned package should not offer Upgrade")
 
         let upgradeAllButton = app.buttons["Upgrade All"].firstMatch
         assertExists(upgradeAllButton, timeout: Self.elementTimeout, "Upgrade All should appear")

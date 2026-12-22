@@ -53,4 +53,23 @@ struct UpgradeSelectionTests {
         #expect(mock.executedCommands.isEmpty)
         #expect(!service.isPerformingAction)
     }
+
+    @Test("Pinned packages are never passed to brew upgrade")
+    func excludesPinnedPackages() async {
+        let mock = MockCommandRunner()
+        let (service, _) = makeService(mock: mock)
+        let formula = makePackage(name: "wget", isOutdated: true)
+        let pinned = makePackage(name: "docker-desktop", source: .cask, pinned: true, isOutdated: true)
+        service.installedFormulae = [formula]
+        service.installedCasks = [pinned]
+        service.outdatedPackages = [formula, pinned]
+        let group = PackageGroup(name: "Development", packageIDs: [formula.id, pinned.id])
+        mock.setResult(for: ["upgrade", "--", "wget"], output: "Upgraded wget")
+        setupRefreshMock(mock)
+
+        #expect(service.upgradeablePackages(in: group).map(\.id) == [formula.id])
+        await service.upgradeSelected(packageIDs: [formula.id, pinned.id])
+
+        #expect(mock.executedCommands.filter { $0.first == "upgrade" } == [["upgrade", "--", "wget"]])
+    }
 }

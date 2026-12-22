@@ -184,6 +184,10 @@ struct GroupDetailView: View {
         brewService.packages(in: group)
     }
 
+    private var upgradeablePackages: [BrewPackage] {
+        brewService.upgradeablePackages(in: group)
+    }
+
     var body: some View {
         Form {
             headerSection
@@ -258,11 +262,11 @@ struct GroupDetailView: View {
                 }
             }
 
-            if groupPackages.contains(where: \.isOutdated) {
+            if !upgradeablePackages.isEmpty {
                 Section {
                     Button("Upgrade Outdated in Group", systemImage: "arrow.up.circle") {
-                        let outdated = groupPackages.filter(\.isOutdated)
-                        Task { await brewService.upgradeSelected(packages: outdated) }
+                        let packages = upgradeablePackages
+                        Task { await brewService.upgradeSelected(packages: packages) }
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Color.brewyAccent)
@@ -288,6 +292,9 @@ private struct GroupPackageRow: View {
                         .font(.body)
                         .fontWeight(.medium)
                     PackageSourceBadge(source: package.source)
+                    if package.pinned {
+                        BrewyStatusBadge("pinned", systemImage: "pin.fill", color: .brewyAccent)
+                    }
                     if package.isOutdated {
                         BrewyStatusBadge("update", systemImage: "arrow.up.circle.fill", color: .brewyAccent)
                     }

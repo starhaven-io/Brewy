@@ -148,7 +148,7 @@ private struct ActionBar: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else if package.isInstalled {
-                if package.isOutdated {
+                if package.isUpgradeable {
                     Button("Upgrade", systemImage: "arrow.up.circle") {
                         Task { await brewService.upgrade(package: package) }
                     }
@@ -215,15 +215,13 @@ private struct ActionBar: View {
 
     private var installedActionsMenu: some View {
         Menu {
-            if package.isFormula {
-                if package.pinned {
-                    Button("Unpin", systemImage: "pin.slash") {
-                        Task { await brewService.unpin(package: package) }
-                    }
-                } else {
-                    Button("Pin", systemImage: "pin") {
-                        Task { await brewService.pin(package: package) }
-                    }
+            if package.pinned {
+                Button("Unpin", systemImage: "pin.slash") {
+                    Task { await brewService.unpin(package: package) }
+                }
+            } else {
+                Button("Pin", systemImage: "pin") {
+                    Task { await brewService.pin(package: package) }
                 }
             }
             Button("Reinstall", systemImage: "arrow.triangle.2.circlepath") {

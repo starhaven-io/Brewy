@@ -147,16 +147,21 @@ struct BrewServiceDerivedStateTests {
         #expect(service.packages(for: .maintenance).isEmpty)
     }
 
-    @Test("homebrewOutdatedPackages excludes Mac App Store apps")
-    func homebrewOutdatedPackagesExcludesMas() {
+    @Test("Upgradeable packages exclude Mac App Store apps and pinned packages")
+    func upgradeablePackagesExcludeMasAndPinned() {
         let service = BrewService()
         let formula = makePackage(name: "wget", source: .formula, isOutdated: true)
         let cask = makePackage(name: "firefox", source: .cask, isOutdated: true)
         let mas = makePackage(name: "Xcode", source: .mas, isOutdated: true)
 
-        service.outdatedPackages = [formula, cask, mas]
+        let pinnedFormula = makePackage(name: "node", pinned: true, isOutdated: true)
+        let pinnedCask = makePackage(name: "docker-desktop", source: .cask, pinned: true, isOutdated: true)
 
-        #expect(service.homebrewOutdatedPackages.map(\.id) == [formula.id, cask.id])
+        service.outdatedPackages = [formula, cask, mas, pinnedFormula, pinnedCask]
+
+        #expect(service.homebrewUpgradeablePackages.map(\.id) == [formula.id, cask.id])
+        #expect(service.unpinnedOutdatedPackages.map(\.id) == [formula.id, cask.id, mas.id])
+        #expect(service.packages(for: .outdated).count == 5)
     }
 
     @Test("Derived state updates when formulae change")

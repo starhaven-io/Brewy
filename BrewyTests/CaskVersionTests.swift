@@ -76,10 +76,10 @@ struct CaskVersionRefreshTests {
         #expect(firefox.appVersion == appVersion)
         #expect(firefox.isOutdated == isOutdated)
         #expect(service.allInstalled.first?.appVersion == appVersion)
-        #expect(service.homebrewOutdatedPackages.isEmpty == !isOutdated)
+        #expect(service.homebrewUpgradeablePackages.isEmpty == !isOutdated)
         if isOutdated {
-            #expect(service.homebrewOutdatedPackages.first?.appVersion == appVersion)
-            #expect(service.homebrewOutdatedPackages.first?.displayVersion == "155.0 → 157.0")
+            #expect(service.homebrewUpgradeablePackages.first?.appVersion == appVersion)
+            #expect(service.homebrewUpgradeablePackages.first?.displayVersion == "155.0 → 157.0")
         }
         #expect(mock.executedCommands.filter { $0.first == "outdated" } == [["outdated", "--json=v2"]])
     }

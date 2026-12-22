@@ -21,7 +21,7 @@ struct PackageListView: View {
     }
 
     private var upgradeableIDs: Set<String> {
-        Set(brewService.homebrewOutdatedPackages.map(\.id))
+        Set(brewService.homebrewUpgradeablePackages.map(\.id))
     }
 
     private var isSearchingAll: Bool {
@@ -199,10 +199,10 @@ private struct PackageListToolbar: ToolbarContent {
     let isOutdated: Bool
     @Binding var isSelecting: Bool
     @Binding var selectedForUpgrade: Set<String>
-    private var outdatedPackages: [BrewPackage] { brewService.homebrewOutdatedPackages }
+    private var hasUpgrades: Bool { !brewService.homebrewUpgradeablePackages.isEmpty }
 
     var body: some ToolbarContent {
-        if isOutdated, !outdatedPackages.isEmpty {
+        if isOutdated, hasUpgrades {
             if isSelecting {
                 ToolbarItem(placement: .navigation) {
                     Button("Upgrade (\(selectedForUpgrade.count))") {
@@ -232,7 +232,7 @@ private struct PackageListToolbar: ToolbarContent {
                     }
                 }
             }
-        } else if !brewService.homebrewOutdatedPackages.isEmpty {
+        } else if hasUpgrades {
             ToolbarItem(placement: .navigation) {
                 upgradeAllButton
             }
@@ -320,7 +320,7 @@ private struct PackageRow: View {
                         .lineLimit(2)
                 }
             }
-            if showUpgradeButton, package.isOutdated, !package.isMas {
+            if showUpgradeButton, package.isUpgradeable, !package.isMas {
                 Button {
                     Task { await onUpgrade?(package) }
                 } label: {
