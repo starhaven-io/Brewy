@@ -14,6 +14,6 @@ jobs:
     name: Guard
     permissions:
       contents: read
-    uses: starhaven-io/.github/.github/workflows/reusable-fleet-guard.yml@746939829a9b795660341940930b657bda98e5f4 # v2026.12.22.1
+    uses: starhaven-io/.github/.github/workflows/reusable-fleet-guard.yml@e8fd45b5fe8c8c3a1d89cdcb91e4e1882c7b78ee # v2026.12.30.1
     with:
       repo-name: ${{ github.event.repository.name }}
