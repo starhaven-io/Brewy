@@ -4,7 +4,7 @@ source "https://rubygems.org"
 
 ruby ">= 4.0.0"
 
-gem "rexml", "~> 3.4"
+gem "rexml", "~> 3.5"
 group :test do
   gem "minitest", "~> 6.1"
 end
