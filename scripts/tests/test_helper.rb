@@ -14,6 +14,8 @@ require "timeout"
 module HelperTestSupport
   ROOT = Pathname(__dir__).parent.parent
   RELEASE_WORKFLOW = ROOT / ".github/workflows/release.yml"
+  # Homebrew points Gem.default_dir at its shared prefix, which may not hold the bundled gems.
+  BUNDLED_GEM_DIR = File.join(RbConfig::CONFIG.fetch("rubylibprefix"), "gems", RbConfig::CONFIG.fetch("ruby_version"))
 
   def workflow_run_block(workflow, step_name, strip_comments: true)
     marker = "      - name: #{step_name}\n"
@@ -44,7 +46,7 @@ module HelperTestSupport
 
   def capture_release_ruby(script, *arguments, environment: {})
     clean = ENV.keys.select { |key| key.start_with?("BUNDLE_", "BUNDLER_") }.to_h { |key| [key, nil] }
-    clean.merge!("RUBYOPT" => nil, "RUBYLIB" => nil, "GEM_HOME" => Gem.default_dir, "GEM_PATH" => Gem.default_dir)
+    clean.merge!("RUBYOPT" => nil, "RUBYLIB" => nil, "GEM_HOME" => BUNDLED_GEM_DIR, "GEM_PATH" => BUNDLED_GEM_DIR)
     capture(clean.merge(environment), RbConfig.ruby, script.to_s, *arguments)
   end
 

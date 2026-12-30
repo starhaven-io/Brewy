@@ -27,7 +27,7 @@ class WorkflowContractTests < Minitest::Test
         require ARGV.fetch(0)
         require ARGV.fetch(1)
         spec = Gem.loaded_specs.fetch("rexml")
-        abort "REXML came from an external gem path" unless spec.full_gem_path.start_with?(Gem.default_dir + "/")
+        abort "REXML came from an external gem path" unless spec.full_gem_path.start_with?(ENV.fetch("GEM_HOME") + "/")
         puts "Release helpers load without Bundler"
       RUBY
       stdout, stderr, status = capture_release_ruby(probe, (ROOT / "scripts/release-delivery.rb").to_s,
